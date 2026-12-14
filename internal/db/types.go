@@ -23,6 +23,9 @@ import (
 	"amplio/internal/event"
 )
 
+// MetadataClaudeCode stores the native CLI session and exchange checkpoint.
+const MetadataClaudeCode = "claude_code"
+
 // --- Session status ---
 //
 // These represent the last-known state of a session, not real-time status.
@@ -132,6 +135,8 @@ func IsInput(evt event.Event) bool { return Classify(evt) == ClassInput }
 //     loop's ticks are what wake it.
 func IsRecordOnly(evt event.Event) bool {
 	switch e := evt.(type) {
+	case *event.SystemEvent:
+		return e.Marker == event.MarkerClaudeCodeActivity
 	case *event.VerifyEvent:
 		return !isVerifierOutcome(e) && e.Action != event.VerifyWithdrawn
 	case *event.ToolResultEvent, *event.UnknownEvent, *event.LoopEvent:

@@ -32,6 +32,7 @@ import (
 	"amplio/internal/eventstream"
 	"amplio/internal/lessons"
 	"amplio/internal/llm"
+	"amplio/internal/llm/claudecode"
 	"amplio/internal/proctree"
 	"amplio/internal/session"
 	"amplio/internal/skills"
@@ -269,6 +270,10 @@ func (m *RunManager) StartRun(ctx context.Context, cfg StartRunConfig) (string, 
 	provider, err := m.providerFor(cfg.RunConfig.LLM)
 	if err != nil {
 		return "", fmt.Errorf("resolve agent llm %q: %w", cfg.RunConfig.LLM, err)
+	}
+
+	if _, native := provider.(*claudecode.Provider); native && cfg.Verify != nil {
+		return "", fmt.Errorf("claude-code native sessions do not support Amplio conclusion verification")
 	}
 
 	// Resolve title: explicit → leading markdown heading → (async LLM gen below).

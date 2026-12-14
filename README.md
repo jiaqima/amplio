@@ -24,6 +24,8 @@ keyword match alone.
 
 ## Quick start
 
+Already signed into Claude Code? Use the [Claude Code subscription backend](docs/guide/claude-code.md) to run Amplio without API credentials.
+
 Amplio needs two things: a **data directory** (a local SQLite database and
 everything else it owns) and an **LLM provider**.
 

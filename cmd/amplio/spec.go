@@ -27,6 +27,7 @@ import (
 	"amplio/internal/llm"
 	anthropicprovider "amplio/internal/llm/anthropic"
 	bridgeprovider "amplio/internal/llm/bridge"
+	"amplio/internal/llm/claudecode"
 	geminiprovider "amplio/internal/llm/gemini"
 	openaiprovider "amplio/internal/llm/openai"
 )
@@ -58,6 +59,7 @@ type providerEntry struct {
 // providerRegistry maps an LLM spec prefix (the provider "class") to its entry.
 // A spec is "<prefix>[{k=v&…}]:<model>[?k=v&…]".
 var providerRegistry = map[string]providerEntry{
+	"claude-code": {claudecode.New, claudecode.ClientArgs},
 	// Claude on Vertex AI (ADC) and the direct Anthropic API (ANTHROPIC_API_KEY).
 	"vertex-claude": {anthropicprovider.NewVertex, anthropicprovider.ClientArgs},
 	"claude":        {anthropicprovider.NewAPIKey, anthropicprovider.ClientArgs},

@@ -1071,3 +1071,9 @@ func TestSetThenAndClearThen_RunUnderTheLock(t *testing.T) {
 		t.Errorf("ClearThen: lock free during then %v, message after the withdrawal %v", free, after("never mind"))
 	}
 }
+
+func TestCanVerifyRejectsNativeClaudeCode(t *testing.T) {
+	if err := CanVerify(&db.SessionRecord{SessionID: "native", AgentType: "standard_agent", Metadata: map[string]any{db.MetadataClaudeCode: map[string]any{}}}); err == nil {
+		t.Fatal("native CLI verification accepted")
+	}
+}

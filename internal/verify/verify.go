@@ -135,6 +135,9 @@ func (r Request) ForLoop(ctx context.Context, d config.VerifyDefaults, resolve M
 // verification applies at the transition to concluded, which interactive
 // agents never make, and a verifier is never verified itself.
 func CanVerify(s *db.SessionRecord) error {
+	if s.Metadata[db.MetadataClaudeCode] != nil {
+		return fmt.Errorf("claude-code native sessions do not support Amplio conclusion verification")
+	}
 	if agent.IsInteractive(s.AgentType) {
 		return fmt.Errorf("%s is an interactive agent: it never concludes, so there is nothing to verify", s.SessionID)
 	}

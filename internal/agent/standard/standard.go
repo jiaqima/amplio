@@ -19,12 +19,14 @@ import (
 	_ "embed"
 
 	"amplio/internal/agent"
+	nativeagent "amplio/internal/agent/claudecode"
 	"amplio/internal/agent/eventloop"
 	"amplio/internal/agent/toolset"
 	"amplio/internal/blob"
 	"amplio/internal/briefing"
 	"amplio/internal/cli"
 	"amplio/internal/config"
+	nativeprovider "amplio/internal/llm/claudecode"
 	"amplio/internal/session"
 	"amplio/internal/tool/bash"
 	"amplio/internal/tool/recall"
@@ -55,6 +57,9 @@ func init() {
 }
 
 func factory(env *agent.Env, cfg *agent.Config) (agent.Agent, error) {
+	if _, ok := env.LLM.(*nativeprovider.Provider); ok {
+		return nativeagent.New(env, cfg, AgentType, false)
+	}
 	cwd := env.Workspace.Root()
 
 	// Use a pointer so the closure can reference it after assignment.

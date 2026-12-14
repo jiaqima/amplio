@@ -155,6 +155,8 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		rewrites = nil
 	}
 
+	recs = projectClaudeActivity(recs)
+
 	// A tool call is "done" once any tool_result for its id exists in the session;
 	// errored if that result carried the tool's IsError flag.
 	completed := make(map[string]bool)

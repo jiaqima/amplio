@@ -119,6 +119,9 @@ const (
 	MarkerError         = "error"          // a crash/error self-marker
 )
 
+// MarkerClaudeCodeActivity records native CLI messages for display, not replay.
+const MarkerClaudeCodeActivity = "claude_code_activity"
+
 type SystemEvent struct {
 	ColumnFields
 	Content string `json:"content"`

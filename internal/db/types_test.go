@@ -167,3 +167,12 @@ func TestOpenConclude(t *testing.T) {
 		}
 	}
 }
+
+func TestNativeActivityDoesNotWakeSession(t *testing.T) {
+	if !IsRecordOnly(&event.SystemEvent{Marker: event.MarkerClaudeCodeActivity}) {
+		t.Fatal("native activity must not wake await_event")
+	}
+	if IsRecordOnly(&event.SystemEvent{Marker: event.MarkerError}) {
+		t.Fatal("ordinary system events must keep their existing wake behavior")
+	}
+}

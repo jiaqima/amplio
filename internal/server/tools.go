@@ -20,6 +20,7 @@ import (
 
 	"amplio/internal/agent"
 	"amplio/internal/config"
+	"amplio/internal/db"
 	"amplio/internal/workspace"
 )
 
@@ -63,6 +64,13 @@ func (s *Server) handleSessionTools(w http.ResponseWriter, r *http.Request) {
 	})
 	out := sessionToolsDTO{AgentType: sess.AgentType, Cwd: cwd, Known: known, Tools: []toolDefDTO{}}
 	for _, d := range defs {
+		if sess.Metadata[db.MetadataClaudeCode] != nil {
+			switch d.Name {
+			case "bash", "view_file", "edit_file", "conclude":
+				continue
+			}
+			d.Name = "mcp__amplio__" + d.Name
+		}
 		out.Tools = append(out.Tools, toolDefDTO{Name: d.Name, Description: d.Description, Schema: d.Schema})
 	}
 	writeJSON(w, http.StatusOK, out)

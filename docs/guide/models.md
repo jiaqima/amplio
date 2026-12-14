@@ -45,6 +45,7 @@ typed.
 | Prefix          | Family / backend                                 | Auth                                  |
 | --------------- | ------------------------------------------------ | ------------------------------------- |
 | `vertex-claude` | Claude on Vertex AI (`anthropic-sdk-go`)         | ADC + `VERTEXAI_PROJECT`/`VERTEXAI_LOCATION` |
+| `claude-code` | Official Claude Code CLI (native agents + system workers) | Existing Claude Code login; see [setup](claude-code.md) |
 | `claude`        | Claude direct Anthropic API (`anthropic-sdk-go`) | `ANTHROPIC_API_KEY`; no GCP |
 | `vertex-gemini` | Gemini on Vertex AI (`google.golang.org/genai`)  | ADC + `VERTEXAI_PROJECT`/`VERTEXAI_LOCATION` |
 | `gemini`        | Gemini Developer API (`genai`)                   | `GEMINI_API_KEY` (or `GOOGLE_API_KEY`); no GCP |
