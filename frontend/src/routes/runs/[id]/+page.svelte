@@ -15,27 +15,27 @@
 -->
 
 <script lang="ts">
-	import { getRunStore } from '$lib/runContext.svelte';
-	import SessionTree from '$lib/components/SessionTree.svelte';
-	import Spinner from '$lib/components/Spinner.svelte';
-	import { auth } from '$lib/auth.svelte';
-	import { api, errorText } from '$lib/api';
-	import { renderMarkdown } from '$lib/markdown';
-	import { parseCitation, stepHref } from '$lib/citations';
-	import { formatLocalIso, formatElapsed, formatLocale } from '$lib/time';
-	import { pageTitle } from '$lib/title';
-	import type { RunReport } from '$lib/types';
-	import { gradeSpecByRank } from '$lib/components/GradePicker.svelte';
-	import MenuSheet from '$lib/components/MenuSheet.svelte';
-	import MessageBox from '$lib/components/MessageBox.svelte';
-	import SessionStateBadges from '$lib/components/SessionStateBadges.svelte';
-	import { activeLoops, shownVerify } from '$lib/sessionState';
-	import { ComposerState } from '$lib/composer.svelte';
-	import { deliver, type MessageOptions } from '$lib/composerSend';
-	import { formatNext } from '$lib/loopSchedule';
-	import { serverSettings } from '$lib/serverSettings.svelte';
-	import { menuKeys, popover } from '$lib/dismiss';
-	import { viewport } from '$lib/viewport.svelte';
+	import { getRunStore } from '#lib/runContext.svelte.ts';
+	import SessionTree from '#lib/components/SessionTree.svelte';
+	import Spinner from '#lib/components/Spinner.svelte';
+	import { auth } from '#lib/auth.svelte.ts';
+	import { api, errorText } from '#lib/api.ts';
+	import { renderMarkdown } from '#lib/markdown.ts';
+	import { parseCitation, stepHref } from '#lib/citations.ts';
+	import { formatLocalIso, formatElapsed, formatLocale } from '#lib/time.ts';
+	import { pageTitle } from '#lib/title.ts';
+	import type { RunReport } from '#lib/types.ts';
+	import { gradeSpecByRank } from '#lib/components/GradePicker.svelte';
+	import MenuSheet from '#lib/components/MenuSheet.svelte';
+	import MessageBox from '#lib/components/MessageBox.svelte';
+	import SessionStateBadges from '#lib/components/SessionStateBadges.svelte';
+	import { activeLoops, shownVerify } from '#lib/sessionState.ts';
+	import { ComposerState } from '#lib/composer.svelte.ts';
+	import { deliver, type MessageOptions } from '#lib/composerSend.ts';
+	import { formatNext } from '#lib/loopSchedule.ts';
+	import { serverSettings } from '#lib/serverSettings.svelte.ts';
+	import { menuKeys, popover } from '#lib/dismiss.ts';
+	import { viewport } from '#lib/viewport.svelte.ts';
 	import { beforeNavigate } from '$app/navigation';
 	import {
 		CheckCircleIcon,
@@ -1022,16 +1022,19 @@
 		align-items: center;
 		gap: 0.4rem;
 		flex-shrink: 0;
+		height: 2rem;
 		white-space: nowrap;
 		background: none;
 		border-color: transparent;
 		border-radius: var(--radius-pill);
 		color: var(--text-dim);
-		padding: 0.3rem 0.6rem;
+		padding: 0 0.65rem;
 		font-size: var(--fs-sm);
+		transition: color 0.12s ease, background-color 0.12s ease;
 	}
 	.gen-btn:hover:not(:disabled) {
 		color: var(--text);
+		background: var(--bg-elev2);
 	}
 	.report .ver {
 		margin: 0.4rem 0 0.7rem;

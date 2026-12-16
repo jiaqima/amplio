@@ -16,10 +16,10 @@
 
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import type { BriefingInfo } from '$lib/types';
-	import { cachedBriefings, loadBriefings } from '$lib/briefingLibrary';
-	import { viewport } from '$lib/viewport.svelte';
-	import { closeOnBack } from '$lib/pickerSheet.svelte';
+	import type { BriefingInfo } from '#lib/types.ts';
+	import { cachedBriefings, loadBriefings } from '#lib/briefingLibrary.ts';
+	import { viewport } from '#lib/viewport.svelte.ts';
+	import { closeOnBack } from '#lib/pickerSheet.svelte.ts';
 	import { NotebookIcon, CaretDownIcon } from 'phosphor-svelte';
 
 	// Briefings are opt-in per run: an empty selection means none, so there is no
@@ -116,6 +116,7 @@
 			bind:this={triggerEl}
 			class="trigger"
 			title="Briefings — extra context added to this run's prompt"
+			aria-expanded={open}
 			onclick={() => (open = !open)}
 		>
 			<NotebookIcon size={16} />
@@ -169,13 +170,14 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
+		height: 2rem;
 		background: var(--bg-elev);
 		border: 1px solid var(--border);
 		color: var(--text);
 		border-radius: var(--radius-sm);
-		padding: 0.35rem 0.6rem;
+		padding: 0 0.55rem;
 		cursor: pointer;
-		font: inherit;
+		font-size: var(--fs-sm);
 	}
 	.caret {
 		display: inline-flex;

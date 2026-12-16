@@ -16,10 +16,10 @@
 
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { cachedWorkspaceInfo, loadWorkspaceInfo, refreshWorkspaceInfo } from '$lib/workspaceInfo';
+	import { cachedWorkspaceInfo, loadWorkspaceInfo, refreshWorkspaceInfo } from '#lib/workspaceInfo.ts';
 	import { INTERNAL, ExtraWorkspacePicker, resolveExtraWorkspace, NO_SELECTION } from './internal';
-	import { viewport } from '$lib/viewport.svelte';
-	import { closeOnBack } from '$lib/pickerSheet.svelte';
+	import { viewport } from '#lib/viewport.svelte.ts';
+	import { closeOnBack } from '#lib/pickerSheet.svelte.ts';
 	import { FolderIcon, CaretDownIcon } from 'phosphor-svelte';
 	import type { Component } from 'svelte';
 
@@ -166,7 +166,7 @@
 </script>
 
 <div class="wrap" use:clickOutside={() => (open = false)} onkeydown={onWrapKey} role="presentation">
-	<button type="button" bind:this={triggerEl} class="trigger" title={title} onclick={() => (open = !open)}>
+	<button type="button" bind:this={triggerEl} class="trigger" title={title} aria-expanded={open} onclick={() => (open = !open)}>
 		<TriggerIcon size={15} />
 		<span class="label">{summary}</span>
 		<span class="caret"><CaretDownIcon size={12} /></span>
@@ -213,17 +213,19 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
+		height: 2rem;
 		background: var(--bg-elev);
 		border: 1px solid var(--border);
 		color: var(--text);
 		border-radius: var(--radius-sm);
-		padding: 0.35rem 0.6rem;
+		padding: 0 0.55rem;
 		cursor: pointer;
-		font: inherit;
+		font-size: var(--fs-sm);
 	}
-	/* Fixed-length label so the pill width stays stable; full path on hover. */
+	/* Cap long paths while letting short labels ("new · jj") fit snugly. */
 	.label {
-		width: 8rem;
+		max-width: 8rem;
+		text-align: left;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -262,7 +264,7 @@
 		}
 		.label {
 			flex: 1;
-			width: auto;
+			max-width: none;
 			min-width: 0;
 			text-align: left;
 		}

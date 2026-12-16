@@ -73,6 +73,32 @@ export function artifactFileUrl(runId: string, path: string): string {
   return `/api/runs/${runId}/artifacts/file/${segs.join('/')}`;
 }
 
+// Same-origin WebSocket URL for live Vertex AI speech-to-text streaming.
+export function voiceLiveUrl(): string {
+  const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+  return `${proto}//${window.location.host}/api/voice/live`;
+}
+
+async function transcribeVoice(
+  audio: Blob,
+  opts: { nonSilent?: boolean; signal?: AbortSignal } = {},
+): Promise<{ text: string }> {
+  const path = opts.nonSilent ? "/voice/transcribe?non_silent=1" : "/voice/transcribe";
+  try {
+    const { value } = await reqOnce<{ text: string }>(
+      path,
+      { method: "POST", body: audio, signal: opts.signal },
+      { "Content-Type": audio.type || "audio/wav" },
+    );
+    return value;
+  } catch (e) {
+    if ((e as { unreachable?: boolean })?.unreachable) {
+      serverHealth.markDown();
+    }
+    throw e;
+  }
+}
+
 // Transient conditions worth retrying on an idempotent read: a fetch that threw
 // (no HTTP response reached us), or a gateway/proxy status. These are infra/
 // network blips (e.g. an UberProxy AuthController timeout) rather than an app
@@ -111,6 +137,11 @@ async function reqOnce<T>(
   try {
     res = await fetch("/api" + path, { ...opts, headers });
   } catch (e) {
+    // An intentional caller abort (e.g. timeout or cancelled voice upload) is
+    // not a server outage — propagate without touching serverHealth.
+    if (opts.signal?.aborted || (e as { name?: string })?.name === "AbortError") {
+      throw e;
+    }
     // fetch only throws on network / abort failures — no response reached us.
     // Use the SOFT signal (reconnecting, 3s grace) not markDown: a blip that a
     // retry heals within the grace window never shows the global banner. req()
@@ -164,6 +195,11 @@ export function isUnreachable(e: unknown): boolean {
   return !!(e as { unreachable?: boolean })?.unreachable;
 }
 
+// isTimeout reports whether a request was abandoned by its AbortSignal.timeout.
+export function isTimeout(e: unknown): boolean {
+  return (e as { name?: string })?.name === "TimeoutError";
+}
+
 // errorText is the standard way a catch block turns an error into local-banner
 // text: it returns '' for an unreachable-server failure (already shown by the
 // global ServerStatusBanner — suppress the redundant local copy) and the error
@@ -195,6 +231,7 @@ async function req<T>(path: string, opts: RequestInit = {}): Promise<T> {
       const { value } = await reqOnce<T>(path, opts, headers);
       return value;
     } catch (e) {
+      if (opts.signal?.aborted) throw e; // the caller gave up (see reqOnce)
       lastErr = e;
       const transient = (e as { isProxyError?: boolean }).isProxyError === true;
       if (idempotent && transient && attempt < maxAttempts) {
@@ -306,8 +343,19 @@ export const api = {
     req<EventDTO[]>(
       `/runs/${id}/sessions/${sid}/events?from_step=${from}&to_step=${to}`,
     ),
-  getChat: (id: string, sid: string) =>
-    req<ChatFeed>(`/runs/${id}/sessions/${sid}/chat`),
+  getChat: (
+    id: string,
+    sid: string,
+    opts?: { limit?: number; beforeStep?: number; signal?: AbortSignal },
+  ) => {
+    const q = new URLSearchParams();
+    if (opts?.limit != null && opts.limit > 0) q.set("limit", String(opts.limit));
+    if (opts?.beforeStep != null) q.set("before_step", String(opts.beforeStep));
+    const qs = q.toString();
+    return req<ChatFeed>(`/runs/${id}/sessions/${sid}/chat${qs ? `?${qs}` : ""}`, {
+      signal: opts?.signal,
+    });
+  },
   // Chat projection for an inclusive step range: the read-only log viewer
   // rendering one phase. Unlike getChat, nothing is rolled up into cards — the
   // requested range comes back verbatim (and usage is null).
@@ -482,4 +530,7 @@ export const api = {
   // browser's filename search).
   listArtifactsAll: (id: string) =>
     req<ArtifactAllListing>(`/runs/${id}/artifacts/all`),
+  // Unary voice transcription (POST /api/voice/transcribe); also used as the
+  // automatic fallback when live WebSocket streaming is unavailable or drops.
+  transcribeVoice,
 };

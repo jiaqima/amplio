@@ -85,7 +85,8 @@ type Request struct {
 	MaxTokens        int
 	Temperature      *float64 // nil = provider default
 	// SessionID, when set, is used by the provider for cache/routing affinity
-	// (Anthropic-on-Vertex sends it as X-Vertex-Ai-Session-Id). See
+	// (Anthropic-on-Vertex sends it as X-Vertex-Ai-Session-Id) and to key what
+	// it remembers per session (Anthropic: stale_thinking.go). See
 	// https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/prompt-caching#use_prompt_caching_with_the_global_endpoint
 	SessionID string
 }
@@ -145,6 +146,10 @@ type Response struct {
 	StopMessage string
 	// Refusal when the provider declined to answer (see Refusal).
 	Refusal *Refusal
+	// Notice is a one-time note on how the provider served this request when
+	// the user and the agent should know (e.g. it left part of the history out
+	// to recover from a rejection). The event loop records it in the session.
+	Notice string
 	// ProviderExtra is opaque, provider-namespaced cargo that doesn't fit the
 	// flat projection above (e.g. Gemini per-tool-call thought signatures). It is
 	// persisted on the AssistantEvent and replayed via Message.ProviderExtra.
@@ -159,10 +164,12 @@ type Refusal struct {
 // IsOutputLimitStopReason reports whether a provider explicitly says the
 // generation ended because it exhausted its output-token budget. Providers use
 // different labels for the same condition: OpenAI-compatible APIs use
-// "length", while Anthropic and Gemini use max_tokens / MAX_TOKENS.
+// "length", Anthropic and Gemini use max_tokens / MAX_TOKENS, and a residual
+// Gemini "CONTINUATION" (e.g. if the server omitted a continuationToken) also
+// means the response was cut off at a per-request output limit.
 func IsOutputLimitStopReason(reason string) bool {
 	switch strings.ToLower(strings.TrimSpace(reason)) {
-	case "length", "max_tokens":
+	case "length", "max_tokens", "continuation":
 		return true
 	default:
 		return false

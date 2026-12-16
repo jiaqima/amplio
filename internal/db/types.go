@@ -133,10 +133,12 @@ func IsInput(evt event.Event) bool { return Classify(evt) == ClassInput }
 //   - LoopEvent: a loop set, changed or ended, which the agent isn't shown.
 //     Changing a loop shouldn't cost an agent a turn or end its wait; the
 //     loop's ticks are what wake it.
+//   - A provider notice (SystemEvent, MarkerProviderNotice): written by the
+//     session itself mid-turn, about the request it just made.
 func IsRecordOnly(evt event.Event) bool {
 	switch e := evt.(type) {
 	case *event.SystemEvent:
-		return e.Marker == event.MarkerClaudeCodeActivity
+		return e.Marker == event.MarkerClaudeCodeActivity || IsProviderNotice(e)
 	case *event.VerifyEvent:
 		return !isVerifierOutcome(e) && e.Action != event.VerifyWithdrawn
 	case *event.ToolResultEvent, *event.UnknownEvent, *event.LoopEvent:
@@ -288,6 +290,24 @@ func KnownEvents(recs []EventRecord) []EventRecord {
 		}
 	}
 	return out
+}
+
+// IsProviderNotice reports a provider's note on how it served a request
+// (llm.Response.Notice), which a session records after the turn it came with.
+func IsProviderNotice(evt event.Event) bool {
+	e, ok := evt.(*event.SystemEvent)
+	return ok && e.Marker == event.MarkerProviderNotice
+}
+
+// WithoutTrailingNotices returns recs without the provider notices at their
+// end, for readers of the stream's tail: a notice after a final reply leaves
+// the stream at rest.
+func WithoutTrailingNotices(recs []EventRecord) []EventRecord {
+	n := len(recs)
+	for n > 0 && IsProviderNotice(recs[n-1].Event) {
+		n--
+	}
+	return recs[:n]
 }
 
 // OpenConclude returns the conclude call of the agent's latest turn if that

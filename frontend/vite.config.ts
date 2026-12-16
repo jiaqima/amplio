@@ -14,15 +14,67 @@
  * limitations under the License.
  */
 
+import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { sveltePhosphorOptimize } from 'phosphor-svelte/vite';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+
+// Strip legacy .woff/.ttf @font-face fallbacks from KaTeX's stylesheet so the
+// go:embed binary ships only modern .woff2 math fonts (~296 KB instead of ~1.2 MB).
+// Fails the build if upstream KaTeX CSS changes stop matching so fallback fonts
+// cannot silently ship again.
+function katexWoff2Only(): Plugin {
+	return {
+		name: 'katex-woff2-only',
+		enforce: 'pre',
+		transform(code, id) {
+			const cleanId = id.split('?')[0];
+			if (!cleanId.endsWith('/katex/dist/katex.min.css') && !cleanId.endsWith('/katex/dist/katex.css')) {
+				return null;
+			}
+			const stripped = code.replace(/,\s*url\(fonts\/[^)]+\.(?:woff|ttf)\)\s*format\("[^"]+"\)/g, '');
+			if (stripped === code) {
+				throw new Error(
+					'katex-woff2-only: matched KaTeX CSS but stripped no .woff/.ttf @font-face fallbacks; update the regex for the new KaTeX CSS format',
+				);
+			}
+			return {
+				code: stripped,
+				map: null,
+			};
+		},
+	};
+}
 
 export default defineConfig({
 	// sveltePhosphorOptimize rewrites barrel `import { X } from 'phosphor-svelte'`
 	// to per-icon subpaths so only used icons are bundled (otherwise the whole
 	// ~8MB icon dataset is pulled in).
-	plugins: [sveltekit(), sveltePhosphorOptimize()],
+	plugins: [
+		katexWoff2Only(),
+		sveltekit({
+			compilerOptions: {
+				// Force runes mode for the project, except for libraries.
+				runes: ({ filename }) => (filename.split(/[/\\]/).includes('node_modules') ? undefined : true)
+			},
+			// SPA: a single index.html fallback + hashed assets, embedded into the Go
+			// server via go:embed. Output goes to the git-ignored webdist/client
+			// subdir (the adapter wipes its output dir on each build, so the embed
+			// anchor webdist/README.md lives one level up and survives).
+			adapter: adapter({
+				pages: '../internal/server/webdist/client',
+				assets: '../internal/server/webdist/client',
+				fallback: 'index.html',
+				precompress: false,
+				strict: false
+			}),
+			paths: { relative: true },
+			// SvelteKit 3 polls for a new deployment every hour by default. Nothing
+			// here reads `updated`, and SvelteKit 2 didn't poll, so keep it off.
+			version: { pollInterval: 0 }
+		}),
+		sveltePhosphorOptimize()
+	],
 	server: {
 		proxy: {
 			// Dev: forward API + SSE to a locally running `amplio serve`
@@ -30,6 +82,12 @@ export default defineConfig({
 			'/api': {
 				target: 'http://localhost:26759',
 				changeOrigin: true,
+				ws: true,
+				configure: (proxy) => {
+					proxy.on('proxyReqWs', (proxyReq) => {
+						proxyReq.setHeader('origin', 'http://localhost:26759');
+					});
+				},
 			},
 		},
 	},

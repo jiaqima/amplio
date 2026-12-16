@@ -86,7 +86,9 @@ should revive a *dormant* session:
 `VerifyEvent` (a change to its verification; not a verifier's `verdict` nor
 the harness's `withdrawn`, which end a wait: see Verification), a `LoopEvent`
 (a loop set, changed or ended: that shouldn't cost an agent a turn or end a
-wait it was in for a job; the loop's ticks are what wake it), and an
+wait it was in for a job; the loop's ticks are what wake it), a provider
+notice (a `SystemEvent` marked `provider_notice`, which the session writes
+after its own turn about how that request was served), and an
 `UnknownEvent` (below).
 The session reads them at its next turn, whatever starts it (but for a
 `LoopEvent` or an `UnknownEvent`, which it isn't shown); `await_event`, a
@@ -822,7 +824,8 @@ are derived purely from DB state (see the table in
   `Input` first: the call waits for whatever wakes it.
 - **One-shot rest detection.** If the stream tail is already a no-tool
   `AssistantEvent` at resume (crashed after the final reply but before the status
-  flip), finish it as the live loop would (the conclusion checks, then conclude)
+  flip; a provider notice written after the reply doesn't count), finish it as
+  the live loop would (the conclusion checks, then conclude)
   without a redundant LLM call — and [Recover](#recover) skips the `RecoverEvent`
   in this case, as for an open `conclude` call.
 - **The "resumed" marker is the `RecoverEvent`** ([Recover](#recover) only). It is

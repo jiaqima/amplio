@@ -16,11 +16,11 @@
 
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { api } from '$lib/api';
-	import type { ModelEntry, ModelMenu } from '$lib/types';
-	import { cachedModelMenu, loadModelMenu } from '$lib/modelMenu';
-	import { viewport } from '$lib/viewport.svelte';
-	import { closeOnBack } from '$lib/pickerSheet.svelte';
+	import { api } from '#lib/api.ts';
+	import type { ModelEntry, ModelMenu } from '#lib/types.ts';
+	import { cachedModelMenu, loadModelMenu } from '#lib/modelMenu.ts';
+	import { viewport } from '#lib/viewport.svelte.ts';
+	import { closeOnBack } from '#lib/pickerSheet.svelte.ts';
 	import { CubeIcon, CaretDownIcon, PlusIcon, MinusIcon } from 'phosphor-svelte';
 
 	let {
@@ -296,19 +296,20 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
+		height: 2rem;
 		background: var(--bg-elev);
 		border: 1px solid var(--border);
 		color: var(--text);
 		border-radius: var(--radius-sm);
-		padding: 0.35rem 0.6rem;
+		padding: 0 0.55rem;
 		cursor: pointer;
-		font: inherit;
+		font-size: var(--fs-sm);
 	}
 	.label {
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		max-width: 220px;
+		max-width: 190px;
 	}
 	.caret {
 		display: inline-flex;
